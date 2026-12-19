@@ -47,6 +47,7 @@ node blog.cjs build     # 只生成 site/
 - `conversationTitles`：按会话 ID 指定对话标题；键可以是完整 DSH 会话 ID 或 Codex 会话 ID。
 - `hiddenSessions`：不导出、不展示的会话 ID 或 slug。当前搭建博客的那次会话已经列在这里；之后不想公开的会话也加到这里，再运行一次 `sync`。
 - `legacyConversations`：早期手动保存的长对话；`1.md`、`2.md`、`3.md` 仍保留为原始文件，并生成阅读页、逐行原文页和 Markdown 副本。
+- `fragments`：工作片段目录、列表标题和工作简报的分组配置。
 - `articles`：工作区里的 AI 文章与过程文档。`hidden: true` 的条目仍生成页面，但不出现在文章列表里（研究目录和维护方法就是这样）。
 - `articleGroups`：文章列表的分组和说明。
 - `essays`：短文目录和短文章的列表标题。
@@ -70,15 +71,45 @@ node blog.cjs build     # 只生成 site/
 
 `content/essays/*.md`，跳过 `README.md` 和以 `_` 开头的文件。Front matter 支持 `title`、`date`、`summary`。
 
+## 工作片段与工作简报
+
+`content/fragments/*.md` 是原始对话和成文之间的中间层。每个片段保存一条建议、决定、反馈、问题或计划，并可以指向来源对话和消息锚点：
+
+```md
+---
+title: 一句话标题
+date: 2026-12-18
+kind: 建议
+status: 待讨论
+by: Gemini
+source: dsh-284db50e
+message: m4
+summary: 一句话摘要。
+brief: true
+---
+```
+
+`build` 会生成：
+
+- `site/fragments/index.html`：全部片段；
+- `site/fragments/brief.html`：按配置分组汇总的当前工作简报；
+- `site/fragments/<slug>.html`：单个片段；
+- 根目录的 `工作简报.md`：新对话直接读这个文件。
+
+工作简报只纳入 `brief` 不为 `false`、状态不是“已放弃/已否决/已解决/作废/不再推进”的片段。`kind` 为 `当前` 的片段正文会完整进入简报，其余片段只使用 `summary`。片段页会链接到来源对话；生成对话页中对应消息的标题旁会出现“片段”入口。
+
+`source` 使用对话 slug（如 `dsh-284db50e`），也可以用 `article:<slug>` 指向文章。`message` 使用消息锚点（如 `m4` 或直接写数字 `4`）。
+
 ## 构建流程
 
 `build` 步骤：
 
-1. 读取 `blog.config.json`、`content/conversations/*.json`、`content/essays/*.md`、`notes/*.md` 和配置里的文章源文件。
-2. 生成首页、对话列表、对话页、文章列表、文章页、短文页、笔记卡片页。
+1. 读取 `blog.config.json`、`content/conversations/*.json`、`content/fragments/*.md`、`content/essays/*.md`、`notes/*.md` 和配置里的文章源文件。
+2. 生成首页、对话列表、对话页、片段列表、工作简报、片段页、文章列表、文章页、短文页、笔记卡片页。
 3. 为早期 `1.md`、`2.md`、`3.md` 额外生成逐行原文页，支持 `#L行号` 定位。
 4. 复制 Markdown 源和本地 Markdown 链接指向的工作区文件到 `site/`。
 5. 检查生成页面里所有本地 `href` 和 `src`，有坏链时构建失败。
+6. 生成成功后更新根目录的 `工作简报.md`。
 
 `site/` 是生成结果，不提交。GitHub Actions 在 `main` 分支推送后运行 `node blog.cjs build` 并部署到 Pages。
 

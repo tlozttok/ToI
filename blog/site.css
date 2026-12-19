@@ -312,6 +312,33 @@ pre code { padding: 0; background: transparent; color: inherit; font-size: inher
 .home-aside p:not(.kicker) { max-width: 40em; margin: 0; color: var(--muted); font-size: 0.84rem; }
 .aside-links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; flex: 0 0 auto; font-size: 0.84rem; }
 
+.brief-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 1.2rem 0 1.1rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-soft), rgba(255, 253, 248, 0.82));
+  font-family: var(--sans);
+}
+.brief-banner h3 { margin: 0.15rem 0 0.35rem; font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; }
+.brief-banner h3 a { color: var(--ink); text-decoration: none; }
+.brief-banner h3 a:hover { color: var(--accent); }
+.brief-banner p:not(.kicker) { max-width: 44em; margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.8; }
+.brief-action {
+  flex: 0 0 auto;
+  padding: 0.38rem 0.8rem;
+  border: 1px solid rgba(21, 94, 86, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.7);
+  font-size: 0.78rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .page-head {
   padding: 3.4rem 0 2.2rem;
   border-bottom: 1px solid var(--line);
@@ -489,6 +516,16 @@ pre code { padding: 0; background: transparent; color: inherit; font-size: inher
 .msg-assistant .msg-head .who { color: var(--accent); }
 .msg-head time { color: var(--faint); font-variant-numeric: tabular-nums; }
 .msg-model { color: var(--faint); }
+.msg-fragment {
+  padding: 0.02rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.68rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.msg-fragment:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .msg-body { font-size: 1rem; line-height: 1.9; overflow-wrap: anywhere; }
 .msg-user .msg-body { font-family: var(--sans); font-size: 0.95rem; color: #35413b; }
 .msg-body > :first-child { margin-top: 0; }
@@ -590,6 +627,7 @@ pre code { padding: 0; background: transparent; color: inherit; font-size: inher
   .list-date { padding-top: 0; }
   .note-number { text-align: left; }
   .home-aside { flex-direction: column; align-items: flex-start; padding: 1.2rem; }
+  .brief-banner { flex-direction: column; align-items: flex-start; gap: 0.8rem; padding: 1.1rem; }
   .page-head { padding: 2.6rem 0 1.7rem; }
   .msg-assistant { padding: 1.1rem 1.05rem; }
   .msg-user { padding-left: 1rem; }

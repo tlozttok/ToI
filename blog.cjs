@@ -12,7 +12,7 @@ const HELP = `智能理论研究笔记 · 博客工具
 
 用法：
   node blog.cjs sync      从 DeepSeek Harness 与 Codex 的 ToI 会话导出对话
-  node blog.cjs build     生成静态博客到 site/
+  node blog.cjs build     生成静态博客到 site/，并更新根目录的工作简报
   node blog.cjs update    sync + build
   node blog.cjs serve     本地预览 site/（默认 http://127.0.0.1:4173）
   node blog.cjs check     只检查 site/ 中已有的站内链接

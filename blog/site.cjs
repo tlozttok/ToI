@@ -250,9 +250,165 @@ function loadLegacy(root, config) {
   return legacy
 }
 
+function normalizeMessageAnchor(value) {
+  const text = String(value || '').trim()
+  if (!text) return ''
+  if (/^m\d+$/i.test(text)) return text.toLowerCase()
+  if (/^\d+$/.test(text)) return 'm' + text
+  return text
+}
+
+function anchorLabel(value) {
+  return /^m\d+$/i.test(String(value || '')) ? '消息 ' + String(value).slice(1) : String(value || '')
+}
+
+function loadFragments(root, config) {
+  const subdir = config.fragments?.dir || 'content/fragments'
+  const dir = path.join(root, subdir)
+  if (!fs.existsSync(dir)) return []
+  const fragments = []
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (!name.endsWith('.md') || name.startsWith('_') || name.toLowerCase() === 'readme.md') continue
+    const file = path.join(dir, name)
+    const raw = readText(file)
+    const { data, body } = parseFrontmatter(raw)
+    if (data.hidden === 'true') continue
+    const h1 = firstHeading(body)
+    const title = data.title || h1?.title || name.replace(/\.md$/i, '')
+    const slug = name.replace(/\.md$/i, '').replace(/\s+/g, '-')
+    const date = formatDate(data.date || '') || formatDate(fs.statSync(file).mtime.toISOString())
+    fragments.push({
+      slug,
+      title,
+      date,
+      kind: data.kind || '其他',
+      status: data.status || '',
+      by: data.by || '',
+      source: data.source || '',
+      message: normalizeMessageAnchor(data.message),
+      sourceLabel: data.sourceLabel || '',
+      summary: data.summary || excerpt(body, 120),
+      brief: data.brief !== 'false',
+      order: Number(data.order || 0) || 0,
+      tags: data.tags || '',
+      sourceKey: path.posix.join(subdir.replace(/\\/g, '/'), name),
+      fileName: name,
+      sourceFile: file,
+      body: stripLeadingHeading(body, title),
+      pageUrl: 'fragments/' + slug + '.html',
+      rawUrl: 'fragments/' + slug + '.md',
+    })
+  }
+  fragments.sort((a, b) =>
+    dateValue(b.date) - dateValue(a.date) ||
+    a.order - b.order ||
+    a.title.localeCompare(b.title, 'zh-CN'))
+  return fragments
+}
+
+function fragmentSourceInfo(fragment, { conversations, legacy, articles }) {
+  if (!fragment.source) return null
+  if (fragment.source.startsWith('article:')) {
+    const slug = fragment.source.slice('article:'.length)
+    const item = articles.find(article => article.slug === slug)
+    if (!item) return null
+    return {
+      label: fragment.sourceLabel || item.title,
+      rawHref: item.source,
+      href: item.pageUrl,
+      message: fragment.message,
+    }
+  }
+  const conversation = conversations.find(item => item.slug === fragment.source)
+  if (conversation) {
+    return {
+      label: fragment.sourceLabel || conversation.title,
+      rawHref: path.posix.join('content', 'conversations', conversation.slug + '.md'),
+      href: conversation.pageUrl,
+      message: fragment.message,
+    }
+  }
+  const legacyItem = legacy.find(item => item.slug === fragment.source)
+  if (legacyItem) {
+    return {
+      label: fragment.sourceLabel || legacyItem.title,
+      rawHref: legacyItem.source,
+      href: legacyItem.pageUrl,
+      message: fragment.message,
+    }
+  }
+  return {
+    label: fragment.sourceLabel || fragment.source,
+    rawHref: '',
+    href: '',
+    message: fragment.message,
+  }
+}
+
+function buildBrief({ fragments, config, conversations, legacy, articles }) {
+  const briefConfig = config.fragments?.brief || {}
+  const title = briefConfig.title || '当前工作简报'
+  const defaultSections = [
+    { title: '我在做什么', kinds: ['当前'], full: true },
+    { title: '已经定下', kinds: ['决定'] },
+    { title: '建议与反馈', kinds: ['建议', '反馈'] },
+    { title: '还没解决的问题', kinds: ['问题'] },
+    { title: '下一步', kinds: ['计划'] },
+  ]
+  const sections = Array.isArray(briefConfig.sections) && briefConfig.sections.length
+    ? briefConfig.sections
+    : defaultSections
+  const excludedStatuses = new Set(['已放弃', '已否决', '已解决', '作废', '不再推进'])
+  const sorted = [...fragments].sort((a, b) =>
+    dateValue(b.date) - dateValue(a.date) || a.order - b.order)
+  const lastUpdated = sorted.length ? sorted[0].date : formatDate(new Date().toISOString())
+  const lines = [
+    '# ' + title,
+    '',
+    '> 由 `content/fragments/` 自动汇总，最后更新：' + lastUpdated + '。',
+    '> 新对话先读这一页；需要细节时再打开片段或来源对话。',
+    '',
+  ]
+  let count = 0
+
+  for (const section of sections) {
+    const kinds = Array.isArray(section.kinds) ? section.kinds : []
+    const items = sorted.filter(fragment =>
+      fragment.brief && kinds.includes(fragment.kind) && !excludedStatuses.has(fragment.status))
+    if (!items.length) continue
+    lines.push('## ' + section.title, '')
+    for (const fragment of items) {
+      count++
+      const source = fragmentSourceInfo(fragment, { conversations, legacy, articles })
+      const links = ['[片段](content/fragments/' + fragment.fileName + ')']
+      if (source?.rawHref) {
+        links.push('[来源](' + source.rawHref + (source.message ? '#' + source.message : '') + ')')
+      }
+      if (section.full) {
+        lines.push(fragment.body.trim(), '')
+        lines.push(links.join(' · '), '')
+      } else {
+        const meta = [fragment.by, fragment.status].filter(Boolean)
+        lines.push('- **' + fragment.title + '**' +
+          (meta.length ? '（' + meta.join(' · ') + '）' : '') +
+          '：' + fragment.summary + ' ' + links.join(' · '))
+      }
+    }
+    lines.push('')
+  }
+
+  if (!count) {
+    lines.push('还没有工作片段。把片段 Markdown 放进 `content/fragments/`，再运行 `node blog.cjs build`。', '')
+  }
+  lines.push('---', '')
+  lines.push('*工作片段是原始对话和成文之间的中间层。修改 `content/fragments/` 后运行 `node blog.cjs build` 重新生成本页。*')
+  lines.push('')
+  return { title, markdown: lines.join('\n'), updated: lastUpdated }
+}
+
 // ---- links ------------------------------------------------------------------
 
-function createLinkContext({ root, config, articles, legacy, notes, essays, outputDir }) {
+function createLinkContext({ root, config, articles, legacy, notes, essays, fragments, outputDir }) {
   const urlBySource = Object.create(null)
   const sourceViewers = Object.create(null)
   const rawCollector = new Set()
@@ -268,6 +424,7 @@ function createLinkContext({ root, config, articles, legacy, notes, essays, outp
   }
   for (const item of notes) add(item.source, item.pageUrl)
   for (const item of essays) add(item.source, item.pageUrl)
+  for (const item of fragments) add(item.sourceKey, item.pageUrl)
   urlBySource['阅读.html'] = 'notes/index.html'
   urlBySource['conversations/'] = 'conversations/index.html'
   urlBySource['articles/'] = 'articles/index.html'
@@ -276,6 +433,11 @@ function createLinkContext({ root, config, articles, legacy, notes, essays, outp
     urlBySource['notes/'] = 'notes/index.html'
     urlBySource['notes'] = 'notes/index.html'
   }
+  urlBySource['content/fragments/'] = 'fragments/index.html'
+  urlBySource['fragments/'] = 'fragments/index.html'
+  const briefFile = config.fragments?.brief?.file || '工作简报.md'
+  urlBySource[briefFile] = 'fragments/brief.html'
+  urlBySource[briefFile.replace(/\.md$/i, '.html')] = 'fragments/brief.html'
 
   const workspace = path.resolve(root).replace(/\\/g, '/').replace(/\/$/, '')
   const workspaceLower = workspace.toLowerCase()
@@ -399,6 +561,7 @@ function layout({ root, config, base, title, description, section, body }) {
   const items = [
     ['home', '首页', 'index.html'],
     ['conversations', '对话', 'conversations/index.html'],
+    ['fragments', '片段', 'fragments/index.html'],
     ['articles', '文章', 'articles/index.html'],
     ['essays', '短文', 'essays/index.html'],
     ['notes', '笔记', 'notes/index.html'],
@@ -412,6 +575,7 @@ function layout({ root, config, base, title, description, section, body }) {
   const hasUsage = (config.articles || []).some(article => article.slug === 'ai-usage-notes')
   const hasResearch = (config.articles || []).some(article => article.slug === 'research-index')
   const footerLinks = [
+    '<a href="' + base + 'fragments/brief.html">工作简报</a>',
     hasResearch ? '<a href="' + base + 'articles/research-index.html">研究目录</a>' : '',
     hasUsage ? '<a href="' + base + 'articles/ai-usage-notes.html">AI 使用说明</a>' : '',
     '<a href="' + base + 'notes/index.html">研究笔记</a>',
@@ -517,6 +681,38 @@ function noteItem(item, base) {
     '</article>'
 }
 
+function fragmentItem(item, base, source) {
+  const meta = []
+  meta.push(badge(item.kind || '片段', 'badge-rust'))
+  if (item.status) meta.push(badge(item.status, 'badge-legacy'))
+  if (item.by) meta.push('<span>' + h(item.by) + '</span>')
+  if (source?.label) {
+    meta.push('<span>来源：' + (source.href
+      ? '<a href="' + base + source.href + (source.message ? '#' + source.message : '') + '">' +
+        h(source.label) + (source.message ? ' · ' + h(anchorLabel(source.message)) : '') + '</a>'
+      : h(source.label)) + '</span>')
+  }
+  return '<article class="list-row">\n' +
+    '  <time class="list-date" datetime="' + h(item.date) + '">' + h(item.date) + '</time>\n' +
+    '  <div class="list-main">\n' +
+    '    <h3><a href="' + base + item.pageUrl + '">' + h(item.title) + '</a></h3>\n' +
+    '    <p class="list-meta">' + meta.join(' ') + '</p>\n' +
+    (item.summary ? '    <p class="list-excerpt">' + h(item.summary) + '</p>\n' : '') +
+    '  </div>\n' +
+    '</article>'
+}
+
+function briefBanner({ base, title, summary, label }) {
+  return '<aside class="brief-banner" aria-labelledby="brief-banner-title">\n' +
+    '  <div>\n' +
+    '    <p class="kicker">' + h(label || '当前工作简报') + '</p>\n' +
+    '    <h3 id="brief-banner-title"><a href="' + base + 'fragments/brief.html">' + h(title) + '</a></h3>\n' +
+    (summary ? '    <p>' + h(summary) + '</p>\n' : '') +
+    '  </div>\n' +
+    '  <a class="brief-action" href="' + base + 'fragments/brief.html">打开简报 <span aria-hidden="true">→</span></a>\n' +
+    '</aside>'
+}
+
 // ---- pages ------------------------------------------------------------------
 
 function buildSite({ root, config, log = console.log, check = true }) {
@@ -533,8 +729,19 @@ function buildSite({ root, config, log = console.log, check = true }) {
   const essays = loadEssays(root, config)
   const notes = loadNotes(root)
   const conversations = loadConversations(root, config)
+  const fragments = loadFragments(root, config)
+  const brief = buildBrief({ fragments, config, conversations, legacy, articles })
   const visibleArticles = articles.filter(item => !item.hidden)
-  const linkContext = createLinkContext({ root, config, articles, legacy, notes, essays, outputDir: outDir })
+  const linkContext = createLinkContext({
+    root, config, articles, legacy, notes, essays, fragments, outputDir: outDir,
+  })
+  const fragmentsByMessage = new Map()
+  for (const fragment of fragments) {
+    if (!fragment.source || !fragment.message) continue
+    const key = fragment.source + '#' + fragment.message
+    if (!fragmentsByMessage.has(key)) fragmentsByMessage.set(key, [])
+    fragmentsByMessage.get(key).push(fragment)
+  }
 
   fs.rmSync(outDir, { recursive: true, force: true })
   fs.mkdirSync(outDir, { recursive: true })
@@ -566,6 +773,8 @@ function buildSite({ root, config, log = console.log, check = true }) {
   const homeConversations = (conversations.length ? conversations : legacy).slice(0, 5)
   const mainArticles = articles.filter(item => !item.hidden && item.group === '主文').slice(0, 5)
   const homeEssayItems = essays.slice(0, 3)
+  const currentFragment = fragments.find(item => item.kind === '当前')
+  const homeFragments = fragments.filter(item => item.kind !== '当前').slice(0, 4)
   const homeArticleNote = linkContext.urlBySource['AI使用说明.md']
     ? '关于 AI 参与写作的方式与我的评价，见 <a href="articles/ai-usage-notes.html">AI 使用说明</a>。'
     : ''
@@ -579,7 +788,7 @@ function buildSite({ root, config, log = console.log, check = true }) {
     '    <h1>' + h(site.title || '我的博客') + '</h1>\n' +
     '    <p class="lead">' + h(site.intro || site.description || '') + '</p>\n' +
     '    <p class="hero-meta">' + (conversations.length + legacy.length) + ' 段对话 · ' +
-       visibleArticles.length + ' 篇文章 · ' + essays.length + ' 篇短文</p>\n' +
+       fragments.length + ' 个片段 · ' + visibleArticles.length + ' 篇文章 · ' + essays.length + ' 篇短文</p>\n' +
     '  </div>\n</section>\n' +
     '<div class="wrap">\n'
 
@@ -596,9 +805,28 @@ function buildSite({ root, config, log = console.log, check = true }) {
       : '<p class="empty">还没有导出的对话。</p>') +
     '\n  </div>\n</section>\n'
 
+  homeBody += '<section class="home-section" aria-labelledby="home-fragments">\n' +
+    '  <div class="section-head">\n' +
+    '    <div class="section-title"><span class="section-index">02</span><h2 id="home-fragments">片段</h2></div>\n' +
+    '    <a class="section-link" href="fragments/index.html">全部 ' + fragments.length +
+       ' 个 <span aria-hidden="true">→</span></a>\n' +
+    '  </div>\n' +
+    '  <p class="section-note">原始对话和成文之间的中间层：建议、决定、未决问题与计划。新对话先读当前工作简报。</p>\n' +
+    briefBanner({
+      base,
+      title: brief.title,
+      summary: currentFragment?.summary || config.fragments?.description || '',
+      label: '中间层',
+    }) + '\n' +
+    '  <div class="list-card">\n' +
+    (homeFragments.length
+      ? homeFragments.map(item => fragmentItem(item, base, fragmentSourceInfo(item, { conversations, legacy, articles }))).join('\n')
+      : '<p class="empty">还没有更多片段。</p>') +
+    '\n  </div>\n</section>\n'
+
   homeBody += '<section class="home-section" aria-labelledby="home-articles">\n' +
     '  <div class="section-head">\n' +
-    '    <div class="section-title"><span class="section-index">02</span><h2 id="home-articles">文章</h2></div>\n' +
+    '    <div class="section-title"><span class="section-index">03</span><h2 id="home-articles">文章</h2></div>\n' +
     '    <a class="section-link" href="articles/index.html">全部 ' + visibleArticles.length +
        ' 篇 <span aria-hidden="true">→</span></a>\n' +
     '  </div>\n' +
@@ -611,7 +839,7 @@ function buildSite({ root, config, log = console.log, check = true }) {
 
   homeBody += '<section class="home-section" aria-labelledby="home-essays">\n' +
     '  <div class="section-head">\n' +
-    '    <div class="section-title"><span class="section-index">03</span><h2 id="home-essays">短文</h2></div>\n' +
+    '    <div class="section-title"><span class="section-index">04</span><h2 id="home-essays">短文</h2></div>\n' +
     '    <a class="section-link" href="essays/index.html">全部 ' + essays.length +
        ' 篇 <span aria-hidden="true">→</span></a>\n' +
     '  </div>\n' +
@@ -688,12 +916,16 @@ function buildSite({ root, config, log = console.log, check = true }) {
       const process = !isUser && message.phase === 'commentary' ? ' ' + badge('过程', 'badge-soft') : ''
       const model = !isUser && message.model ? ' <span class="msg-model">' + h(message.model) + '</span>' : ''
       const time = message.time ? '<time datetime="' + h(message.time) + '">' + h(formatDateTime(message.time)) + '</time>' : ''
+      const refs = fragmentsByMessage.get(item.slug + '#m' + (index + 1)) || []
+      const fragmentLinks = refs.map(fragment =>
+        '<a class="msg-fragment" href="../' + h(fragment.pageUrl) + '" title="' + h(fragment.title) + '">片段</a>').join(' ')
       const context = isUser && message.question
         ? '<div class="msg-context"><span class="msg-context-label">回答 AI 的追问</span>' +
           render(message.question, 'README.md', basePath, false, 2) + '</div>\n'
         : ''
       return '<article class="msg ' + roleClass + '" id="m' + (index + 1) + '">\n' +
-        '  <header class="msg-head"><span class="who">' + who + '</span>' + process + model + time + '</header>\n' +
+        '  <header class="msg-head"><span class="who">' + who + '</span>' + process + model + time +
+        (fragmentLinks ? ' ' + fragmentLinks : '') + '</header>\n' +
         (context ? '  ' + context : '') +
         '  <div class="msg-body prose">' + render(message.text, 'README.md', basePath, false, 2) + '</div>\n' +
         '</article>'
@@ -768,6 +1000,93 @@ function buildSite({ root, config, log = console.log, check = true }) {
       root, config, base: '../', title: item.source + ' 逐行原文', description: item.title,
       section: 'conversations', body: sourceBody,
     }))
+  }
+
+  // Fragments index, brief, and fragment pages ------------------------------
+  const fragmentTitle = config.fragments?.title || '工作片段'
+  const fragmentDescription = config.fragments?.description ||
+    '原始对话和成文之间的中间层：建议、决定、未决问题与计划。'
+  const fragmentIndexBody = '<div class="wrap">\n' +
+    pageHead({
+      kicker: '中间层',
+      title: h(fragmentTitle),
+      lead: h(fragmentDescription),
+      meta: fragments.length + ' 个片段 · 最后更新 ' + h(brief.updated),
+      actions: '<a href="brief.html">当前工作简报</a> · <a href="../conversations/index.html">原始对话</a>',
+    }) + '\n' +
+    '<div class="page-content">\n' +
+    briefBanner({
+      base: '../',
+      title: brief.title,
+      summary: currentFragment?.summary || fragmentDescription,
+      label: '先读',
+    }) + '\n' +
+    '<div class="list-card">\n' +
+    (fragments.length
+      ? fragments.map(item => fragmentItem(item, '../', fragmentSourceInfo(item, { conversations, legacy, articles }))).join('\n')
+      : '<p class="empty">还没有工作片段。把片段 Markdown 放进 <code>content/fragments/</code>，再运行 <code>node blog.cjs build</code>。</p>') +
+    '\n  </div>\n</div>\n</div>\n'
+  write('fragments/index.html', layout({
+    root, config, base: '../', title: fragmentTitle, description: fragmentDescription,
+    section: 'fragments', body: fragmentIndexBody,
+  }))
+
+  const briefBody = '<div class="wrap reading">\n' +
+    pageHead({
+      kicker: '中间层 · 自动汇总',
+      title: h(brief.title),
+      lead: '由工作片段自动汇总的当前上下文。新对话先读这一页；需要细节时再打开片段或来源对话。',
+      meta: '最后更新 ' + h(brief.updated) + ' · ' + fragments.length + ' 个片段',
+      actions: '<a href="brief.md">Markdown 原稿</a> · <a href="index.html">全部片段</a>',
+      breadcrumb: '<a href="index.html">片段</a> <span aria-hidden="true">/</span> <span>当前工作简报</span>',
+    }) + '\n' +
+    '<div class="page-content prose">\n' +
+    render(stripLeadingHeading(brief.markdown, brief.title), '工作简报.md', '../', true) + '\n' +
+    '</div>\n' +
+    '<footer class="chat-footer">\n' +
+    '  <p>本页由 content/fragments/ 自动汇总；修改片段后运行 node blog.cjs build。</p>\n' +
+    '  <p><a href="index.html">← 返回片段列表</a></p>\n' +
+    '</footer>\n' +
+    '</div>\n'
+  write('fragments/brief.html', layout({
+    root, config, base: '../', title: brief.title,
+    description: '由工作片段自动汇总的当前上下文。',
+    section: 'fragments', body: briefBody,
+  }))
+  fs.writeFileSync(path.join(outDir, 'fragments', 'brief.md'), brief.markdown)
+
+  for (const item of fragments) {
+    const source = fragmentSourceInfo(item, { conversations, legacy, articles })
+    const sourceLink = source?.href
+      ? '<a href="../' + h(source.href) + (source.message ? '#' + h(source.message) : '') + '">' +
+        h(source.label) + (source.message ? ' · ' + h(anchorLabel(source.message)) : '') + '</a>'
+      : (source?.label ? h(source.label) : '')
+    const meta = [item.date, item.by, item.status].filter(Boolean).map(h).join(' · ')
+    const body = '<div class="wrap reading">\n' +
+      pageHead({
+        kicker: '工作片段 · ' + h(item.kind || '其他'),
+        title: h(item.title),
+        lead: item.summary ? h(item.summary) : '',
+        meta,
+        actions: '<a href="' + h(item.slug) + '.md">Markdown 原稿</a>' +
+          (sourceLink ? ' · 来源：' + sourceLink : '') +
+          ' · <a href="../fragments/index.html">返回片段列表</a>',
+        breadcrumb: '<a href="../fragments/index.html">片段</a> <span aria-hidden="true">/</span> <span>' +
+          h(item.kind || '其他') + '</span>',
+      }) + '\n' +
+      '<div class="page-content prose">\n' +
+      render(item.body, item.sourceKey, '../', true) + '\n' +
+      '</div>\n' +
+      '<footer class="chat-footer">\n' +
+      '  <p>这是从原始对话中整理出的工作片段，不是成文。</p>\n' +
+      '  <p><a href="../fragments/index.html">← 返回片段列表</a></p>\n' +
+      '</footer>\n' +
+      '</div>\n'
+    write(item.pageUrl, layout({
+      root, config, base: '../', title: item.title, description: item.summary || item.title,
+      section: 'fragments', body,
+    }))
+    copyRaw(item.sourceFile, item.rawUrl)
   }
 
   // Articles index -----------------------------------------------------------
@@ -941,11 +1260,19 @@ function buildSite({ root, config, log = console.log, check = true }) {
     }
     throw new Error('站内链接检查未通过')
   }
+  const briefFile = path.resolve(root, config.fragments?.brief?.file || '工作简报.md')
+  if (briefFile !== root && !briefFile.startsWith(root + path.sep)) {
+    throw new Error('工作简报路径必须位于工作区内部')
+  }
+  if (!fs.existsSync(briefFile) || fs.readFileSync(briefFile, 'utf8') !== brief.markdown) {
+    fs.writeFileSync(briefFile, brief.markdown)
+  }
   log('已生成 ' + rendered.length + ' 个页面')
-  log('对话 ' + conversations.length + ' 段（自动导出） + ' + legacy.length + ' 份旧版存档；文章 ' +
-    visibleArticles.length + ' 篇；短文 ' + essays.length + ' 篇；研究卡片 ' + notes.length + ' 张')
+  log('对话 ' + conversations.length + ' 段（自动导出） + ' + legacy.length + ' 份旧版存档；片段 ' +
+    fragments.length + ' 个；文章 ' + visibleArticles.length + ' 篇；短文 ' + essays.length +
+    ' 篇；研究卡片 ' + notes.length + ' 张')
   log('站内链接检查通过；输出目录：' + path.relative(root, outDir))
-  return { pages: rendered, conversations, legacy, articles: visibleArticles, essays, notes }
+  return { pages: rendered, conversations, legacy, fragments, brief, articles: visibleArticles, essays, notes }
 }
 
 function checkSiteLinks(siteDir) {

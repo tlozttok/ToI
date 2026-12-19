@@ -8,3 +8,4 @@
 4. 在更新.md 记录实质变化。运行 node build.cjs 校验首条引文及关联，重新生成 README.md 和阅读.html。路线在 build.cjs，页面模板在 reader.tpl。变更格式时同步修改解析器。
 5. 选编只组合链接或副本。离线页按加入顺序排列，移出再加入可调整顺序。导出的 Markdown 放在项目根目录时相对链接有效。长期路线可在 build.cjs 中用 route 函数组合编号。
 6. 博客由 blog.cjs 维护：node blog.cjs sync 导出 DeepSeek Harness 与 Codex 的 ToI 对话到 content/conversations/，node blog.cjs build 生成 site/。自动导出只取提问与回答正文；发布前检查导出内容，不展示的会话写进 blog.config.json 的 hiddenSessions。短文放在 content/essays/，site/ 是生成结果，不要当源码修改。
+7. 新对话先读 工作简报.md 和 content/fragments/；工作片段是原始对话和成文之间的中间层，保存建议、决定、未决问题和计划。写片段时标明来源会话、消息锚点、提出者和状态，不要把 AI 的提议写成用户结论。修改片段后运行 node blog.cjs build 重新生成工作简报。
