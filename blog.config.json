@@ -1,0 +1,189 @@
+{
+  "site": {
+    "title": "智能理论研究笔记",
+    "description": "记录我与 AI 的对话、在 AI 协助下写成的文章，以及偶尔自己写的短文。",
+    "intro": "这里收录三类文字：我与 AI 的对话、我指挥 AI 写成的文章，以及我偶尔自己写的短文。对话保留原始的提问与回答，是这里最重要的部分。"
+  },
+  "conversationTitles": {
+    "session-9f3ceeb4-ec2c-4bdd-94e8-6151ef5ddfc2": "开始写第三部分：用智能理论重审既有理论",
+    "session-cbfa4bd7-7a2d-4409-9f4d-0aed8e80d837": "给 GPT 的第四篇初稿反馈（短会话）",
+    "01a282af-35d5-7a70-913b-c1af7163b673": "查找同项目聊天并整理笔记",
+    "01a282cc-72dd-7ca3-a0e3-25a5b1d4e08c": "写《智能在哪里》和新的序文",
+    "01a282f7-2ab7-7863-a618-8fddef2ac2d0": "重写《我们真的知道如何认识智能吗？》的开头",
+    "01a2873c-c24c-78c3-8cec-8c692d6ab773": "起草第四篇并讨论修订"
+  },
+  "hiddenSessions": [
+    "session-06d823ec-95ad-4a8a-b0ba-a3c20f8db109"
+  ],
+  "legacyConversations": [
+    {
+      "source": "1.md",
+      "slug": "legacy-1",
+      "title": "对话一：智能、环境与目标的耦合",
+      "sourceLabel": "早期长对话存档",
+      "date": "2026-12-17",
+      "summary": "从理想智能指数、尺度律与环境共享结构，一路讨论到目标与优化器的形成。"
+    },
+    {
+      "source": "2.md",
+      "slug": "legacy-2",
+      "title": "对话二：目标、优化器与有限评价者",
+      "sourceLabel": "早期长对话存档",
+      "date": "2026-12-17",
+      "summary": "接续对话一，讨论 LLM、有限评价者以及目标与优化器的形成。"
+    },
+    {
+      "source": "3.md",
+      "slug": "legacy-3",
+      "title": "评估工作区理论构想 · 完整存档",
+      "sourceLabel": "DeepSeek Harness 完整存档",
+      "date": "2026-12-18",
+      "summary": "同一会话的旧版完整导出，保留了工具调用与运行记录，与自动导出的版本并存。"
+    }
+  ],
+  "articleGroups": [
+    {
+      "name": "主文",
+      "description": "七篇成形的主文。第四篇保留初稿与修订稿两版。"
+    },
+    {
+      "name": "附记与过程",
+      "description": "AI 使用说明、写作任务、外部反馈、讨论节录与修订记录。"
+    }
+  ],
+  "articles": [
+    {
+      "source": "智能在哪里.md",
+      "slug": "where-is-intelligence",
+      "title": "智能在哪里？",
+      "group": "主文",
+      "category": "入门篇",
+      "date": "2026-12-17",
+      "summary": "从一张早餐小票到智能、环境与目标的耦合。"
+    },
+    {
+      "source": "评测固定了什么.md",
+      "slug": "what-evaluation-fixes",
+      "title": "评测固定了什么？",
+      "group": "主文",
+      "category": "案例",
+      "date": "2026-12-17",
+      "summary": "从隐藏验收条件到训练反馈，分析评价者的观察限制和可检验的预测。"
+    },
+    {
+      "source": "我们真的知道如何认识智能吗.md",
+      "slug": "do-we-know-intelligence",
+      "title": "我们真的知道如何认识智能吗？",
+      "group": "主文",
+      "category": "智能理论序",
+      "date": "2026-12-18",
+      "summary": "从软件工程切入，研究智能如何形成、怎样被运用，又怎样改变下一代智能的学习条件。"
+    },
+    {
+      "source": "智能理论的猜想与研究方法.md",
+      "slug": "conjectures-and-methods",
+      "title": "智能理论的猜想与研究方法",
+      "group": "主文",
+      "category": "形式化与方法",
+      "date": "2026-12-18",
+      "summary": "记录从假定、形式化尝试、遇到的阻碍到方法论转向的演化轨迹与开放问题。"
+    },
+    {
+      "source": "重审智能理论与当代AI业界.md",
+      "slug": "reassessing-theories-and-industry",
+      "title": "重审智能理论与当代 AI 业界",
+      "group": "主文",
+      "category": "理论与业界重审",
+      "date": "2026-12-18",
+      "summary": "用耦合框架重审历史上的代表性智能理论，拆解 2025–2026 年 AI 业界现场并追问未解难题。"
+    },
+    {
+      "source": "从环境结构推导智能的基本原理.md",
+      "slug": "deriving-intelligence-draft",
+      "title": "从环境结构推导智能的基本原理",
+      "group": "主文",
+      "category": "第四篇 · 初稿",
+      "date": "2026-12-18",
+      "summary": "第四篇的初稿。这一版后来被改写，保留在博客中以便对照。"
+    },
+    {
+      "source": "从环境结构推导现有的智能理论与现象.md",
+      "slug": "deriving-existing-theories-revised",
+      "title": "从环境结构推导现有的智能理论与现象",
+      "group": "主文",
+      "category": "第四篇 · 修订稿",
+      "date": "2026-12-18",
+      "summary": "同一道程序题，机器为什么接着出了四个选项？从人留下的文字、模型的训练和人的选择，推导预测、组合泛化与学习的条件，再追问社会怎样识别智能。"
+    },
+    {
+      "source": "AI使用说明.md",
+      "slug": "ai-usage-notes",
+      "title": "AI 使用说明",
+      "group": "附记与过程",
+      "category": "说明",
+      "date": "2026-12-18",
+      "summary": "三篇主文的生成工具、思想归属与我的评价。"
+    },
+    {
+      "source": "第四篇推导任务说明.md",
+      "slug": "fourth-article-brief",
+      "title": "第四篇推导任务说明",
+      "group": "附记与过程",
+      "category": "任务说明",
+      "date": "2026-12-18",
+      "summary": "交给接手第四篇的 AI 的任务、目标、基本对象与交付方式。"
+    },
+    {
+      "source": "关于《从环境结构推导智能的基本原理》的反馈.md",
+      "slug": "feedback-on-draft",
+      "title": "关于《从环境结构推导智能的基本原理》的反馈",
+      "group": "附记与过程",
+      "category": "外部反馈",
+      "date": "2026-12-18",
+      "summary": "DeepSeek 以旁观者身份对第四篇初稿的反馈：方法上的倒置与结构性的修正建议。"
+    },
+    {
+      "source": "第四篇写作讨论.md",
+      "slug": "fourth-article-discussion",
+      "title": "第四篇写作讨论",
+      "group": "附记与过程",
+      "category": "写作节录",
+      "date": "2026-12-18",
+      "summary": "按先后顺序摘录的第四篇讨论，省略工作进度与工具记录。"
+    },
+    {
+      "source": "更新.md",
+      "slug": "updates",
+      "title": "智能理论笔记更新",
+      "group": "附记与过程",
+      "category": "修订记录",
+      "date": "2026-12-18",
+      "summary": "工作区文章的实质修订记录。"
+    },
+    {
+      "source": "README.md",
+      "slug": "research-index",
+      "title": "研究笔记目录",
+      "group": "",
+      "category": "",
+      "date": "2026-12-18",
+      "summary": "研究笔记的总目录与阅读路线。",
+      "hidden": true
+    },
+    {
+      "source": "AGENTS.md",
+      "slug": "maintenance",
+      "title": "维护方法",
+      "group": "",
+      "category": "",
+      "date": "2026-12-17",
+      "summary": "工作区笔记的维护约定。",
+      "hidden": true
+    }
+  ],
+  "essays": {
+    "dir": "content/essays",
+    "title": "我自己写的短文",
+    "description": "不经过 AI 起草的文字。"
+  }
+}

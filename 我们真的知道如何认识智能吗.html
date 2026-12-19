@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我们真的知道如何认识智能吗 · 智能理论</title>
+<style>
+*{box-sizing:border-box}body{background:#fffdf8;color:#242d2c;margin:0;border-top:5px solid #135a53}
+article{max-width:42em;margin:4em auto 7em;padding:0 1.35em;font:clamp(17px,1.4vw,20px)/1.95 "Noto Serif SC","Songti SC","SimSun",serif}
+header,h2,h3,figure,table,footer{font-family:system-ui,"Microsoft YaHei",sans-serif}
+header{font-size:.76em;color:#9a461c;letter-spacing:.2em}
+h1{font-size:clamp(2.15em,5vw,3.2em);line-height:1.2;letter-spacing:.025em;margin:.45em 0 .3em}
+.subtitle{font-size:1.12em;color:#47645f;margin-bottom:2.6em}
+p{margin:1.05em 0}strong,h2,h3,blockquote,b{color:#135a53}
+h2{font-size:1.48em;margin:3em 0 1em;line-height:1.5;border-top:1px solid #c7cfca;padding-top:1em}
+h3{font-size:1.12em;margin:2em 0 .65em}blockquote{border-left:3px solid #af6038;margin:1.3em 0;padding:.3em 1.1em;background:#f7f4eb}
+table{border-collapse:collapse;font-size:.87em;width:100%;margin:1.9em 0;font-variant-numeric:tabular-nums}
+th,td{padding:.5em;text-align:center;border-bottom:1px solid #d6dcd8;line-height:1.6}th{background:#e4eeea;color:#194943}th:first-child,td:first-child{text-align:left}
+figure{margin:2em 0;background:#f5f3ea;padding:1.1em;text-align:center;font-size:.84em;line-height:1.6}
+figcaption{font-weight:bold;font-size:1.2em;margin-bottom:.5em}
+label,input{cursor:pointer;accent-color:#135a53}input{width:1.15em;height:1.15em;vertical-align:middle}
+.plot{display:flex;justify-content:space-evenly;margin-top:1.3em}.plot div{width:48%;max-width:245px}
+svg{display:block;width:100%;font:16px monospace;fill:#404844}
+.plot+.plot,#switch:checked~.plot{display:none}#switch:checked~.plot+.plot{display:flex}
+small{color:#576960}footer{font-size:.8em;line-height:1.85;color:#475350;margin-top:5em;border-top:1px solid #c7cfca}
+ul{padding-left:1.15em}li{margin:.65em 0}a{color:#135a53;text-underline-offset:4px;text-decoration-color:#b6bfb6}
+h1,h2,h3{break-after:avoid}table,figure,blockquote{break-inside:avoid}p{orphans:2;widows:2}
+@media(max-width:520px){article{margin-top:2em;padding:0 1.1em}figure{padding:.8em .4em}}
+@media print{@page{margin:18mm}body{border:0;background:white}article{margin:0 auto;font-size:11.5pt;padding:0}figure{display:none}a{text-decoration:none}}
+</style>
+<article><header>智能理论　／　序</header>
+<h1>我们真的知道如何认识智能吗？</h1>
+<p>我们总以为自己是在"测量"智能，其实很多时候，我们只是在用一把顺手的尺子，悄悄决定下一代智能会长成什么样。</p>
+<h2 id="s1">一　一道得了零分的"正确修复"</h2>
+<p>2024 年 8 月，OpenAI 在梳理 <a href="https://openai.com/index/introducing-swe-bench-verified/">SWE-bench Verified</a> 时，曾解剖过一个来自 `scikit-learn` 的真实样例：`TfidfVectorizer.transform` 接受一个叫 `copy` 的参数，内部却把它忽略了。有人提了 issue 报告这个 bug。</p>
+<p>如果你把这道题交给一个开发者——或者一个 AI 模型——它能读到 issue，也看得到代码库，唯独看不到维护者后来在 pull request 里的一段讨论。最终，维护者决定<strong>弃用</strong>这个参数，并在测试里顺手检查：当用户显式传入 `copy` 时，系统必须抛出一段特定措辞的警告。</p>
+<p>现在，三份补丁摆在面前：
+1. 第一份认真修复了 bug，让 `copy` 参数真正生效；
+2. 第二份猜到了应该弃用，给出了警告，但措辞和讨论里不一样；
+3. 第三份恰好复现了维护者的决定和那句警告。</p>
+<p>即使其他所有测试全部通过，这道题依然可以只给第三份满分，前两份统统零分。</p>
+<p>这件事真正令人不安的地方，不在于"题目出得不够严谨"，而在于<strong>失败的理由被彻底抹平了</strong>。在评测分数里，前两份补丁和"完全不会写代码"没有任何区别。你如果不先问清楚：我们到底想让模型扮演"照着明确决策干活的程序员"，还是"权衡利弊、决定要不要弃用接口的维护者"，测试就根本无法告诉你它究竟缺了什么能力。</p>
+<p>更微妙的转折发生在几个月后。<a href="https://arxiv.org/abs/2310.06770">SWE-bench</a> 原本只是用来<strong>考</strong>模型的；但到了 <a href="https://arxiv.org/html/2412.21139v2">SWE-Gym</a>，研究者直接沿用同一套从开源历史里切分任务、重建环境、跑测试的方法，从另外 11 个 Python 仓库里提取了 2,438 个训练任务，用 491 条成功轨迹去微调一个 32B 模型，结果它在 SWE-bench Verified 上的解决率从 7.0% 跳到了 20.6%。</p>
+<p>你看，一条原本为了"异步协作"而写下的回归测试，先是变成了衡量 AI 的考题，随后又变成了训练下一代 AI 的营养液。而那些<strong>没有</strong>被写进测试里的东西——比如维护者当年为什么宁愿弃用也不愿修复、两种方案给下游用户带来的迁移成本差多少——因为无法一键重放、无法自动打分，就顺理成章地被留在了训练循环之外。</p>
+<p>我们以为自己在客观地认识智能，实际上，<strong>我们记录、保存和验收经验的方式，正在反过来塑造什么能力更容易出现。</strong></p>
+<h2 id="s2">二　如果把所有模型的权重冻结五年</h2>
+<p>不妨做一个思想实验：假如从今天起，全人类所有语言模型的权重全部冻结五年，期间不许训练任何新的基础模型。</p>
+<p>五年里，程序员照样重构代码库，研究者照样发明新的验证工具，普通人照样积累提示词、踩坑记录和工作流。五年后，在同样的推理预算下，这群人和这批"冻住的模型"一起解决软件工程问题的能力，会不会显著变强？</p>
+<p>大多数人的直觉都会回答：会。</p>
+<p>如果"会"，那说明一个我们平时常常忽略的事实：<strong>智能并不锁在模型权重里。</strong> 它至少有一大部分，悬浮在模型与外部工具、文档结构、测试反馈以及人类协作者之间的缝隙里。</p>
+<p>换个角度看，如果我们把正在运转的整个世界记作 $U$，从中切出我们关心的那一块叫作智能体 $A$，剩下的部分连同它和 $A$ 之间的接口记作 $E[\cdot]$，那么每一次研究其实都是在做一次切分：</p>
+<blockquote>$U = E[A]$</blockquote>
+<p>这个方括号像一个插槽。你可以把模型插进去，也可以把整个开发团队插进去，甚至可以把"评测团队"插进去——此时，别人提交的模型反而成了你面前的环境。</p>
+<p>切分的位置一变，同一个动作的意义就变了，甚至连"谁在学习、谁是环境"都会颠倒过来。我们平时说的"智能"，其实从来不是孤零零的 $A$，而是<strong>智能体、环境与目标三者咬合在一起的耦合关系</strong>。</p>
+<h2 id="s3">三　反馈的价值，为什么有时是指数级，有时是零？</h2>
+<p>很多人喜欢把"多轮交互""环境反馈"当成某种自带魔法的通用能力。但只要把结构摆出来，你就会发现反馈的价值根本不需要靠直觉去猜。</p>
+<p>设想面前有 $N$ 个可能的世界，排成一列，你有 $N-1$ 个实验，每个实验恰好能把世界切在某两个相邻位置之间。如果目标答案在每两个相邻世界之间都交替翻转：
+- 假如你必须<strong>一次性</strong>把所有实验交出去再看结果，为了保证答对，你必须做满 $N-1$ 次实验；
+- 假如你每做一次都能看到反馈、再决定下一次测哪里，二分查找只需要 $\lceil \log_2 N \rceil$ 次。</p>
+<p>当 $N = 65536$ 时，前者是 <strong>65,535</strong> 次，后者是 <strong>16</strong> 次。如果每轮允许并行做 $b$ 个实验、一共允许 $t$ 轮反馈，每轮最多把候选区间切成 $b+1$ 份，你甚至能直接写出一条关于"时间耦合"与"资源需求"的尺度律：$b_{\min} = \lceil N^{1/t} \rceil - 1$。轮数从 1 变到 2、4、8、16，总预算从 65535 骤降到 510、60、24、16。</p>
+<p>看起来，"反馈"简直具有改变数量级的魔力。</p>
+<p>但现在，<strong>只把目标改掉，其他什么都不动</strong>：假如你的目标变成"判断当前世界是否落在表格的前一半"。</p>
+<p>这时，你只需要 <strong>1</strong> 次实验。无论我给你 10 轮还是 100 轮反馈，都无法再帮你省下哪怕一次实验。<strong>反馈的价值，瞬间从指数级的资源节约跌成了零。</strong></p>
+<p>我们没有在环境里偷偷塞进任何叫"反馈有效性"的参数。反馈值不值钱，完全是由<strong>实验能切开什么</strong>与<strong>目标想区分什么</strong>共同决定的。</p>
+<p>同样的道理也出现在"学习曲线"上。假设一个环境里有 100 对输入，每对共用一个二元答案；另一个环境里有 200 个完全独立的随机答案。如果你只盯着单独每一道题看，两个环境的分布一模一样，没有任何区别。可一旦把题与题之间的"配对关系"放进来，前者的最优学习曲线就会沿着 $S(n) = 1/2 + n/398$ 线性爬升，后者却永远死死钉在 $1/2$ 上。<strong>很多时候，真正决定学习效率的，不是单个样本有多难，而是问题之间藏着怎样的共享结构。</strong></p>
+<h2 id="s4">四　涌现，也许只是长出了一座小桥</h2>
+<p>说到这里，你可能会想到另一个常被神话的词：<strong>涌现</strong>。</p>
+<p>设想一个极端的模型：它拥有完美的中文翻译能力，完美的英文数学能力，但中文数学能力极差。</p>
+<p>要让它突然变成一个中文数学高手，它需要重新学微积分、重新刷几百万道中文题吗？都不需要。它只需要多出一条极小的策略：</p>
+<blockquote>遇到中文数学题，先翻译成英文，做完，再翻译回中文。</blockquote>
+<p>这里新增的知识几乎为零，新增的宏观能力却大得惊人。</p>
+<p>这其实是一种更普遍的机制，姑且叫它<strong>广义翻译</strong>：把几何题翻译成代数方程，把自然语言需求翻译成可执行代码，把模糊的用户抱怨翻译成一句最小复现脚本，或者在神经网络内部，把这一层的表示翻译成下一层刚好擅长处理的格式。</p>
+<p>当你看到一个模型从规模 $N$ 涨到 $N + \Delta N$，突然"涌现"出一整片原本没有的能力时，未必是因为它在 $\Delta N$ 里塞进了某种宏大的新智慧——<strong>它可能只是长出了一个小到不起眼的翻译器，把两座原本孤立、却早已修好的岛屿接通了。</strong></p>
+<p>这也会改变我们对"学会了什么"的衡量方式。学会一个概念——比如在生命游戏里认出并保存"滑翔机"——它的价值不只是让你当下多做对几道题，而是<strong>直接压低了你下一次学习、下一次做实验的成本</strong>。</p>
+<h2 id="s5">五　切分边界的那一刀，本身就会造出"主体"</h2>
+<p>更奇妙的是，这套视角甚至不需要等到智能体面对复杂世界时才生效。<strong>哪怕在一个最枯燥的前馈神经网络内部，只要你换一种切法，复杂的耦合就会凭空出现。</strong></p>
+<p>想象一个极简的线性网络：$F(x) = abcx$，一共只有三个标量参数，整个训练集只有<strong>一条</strong>死数据：$x=1, y=2$。没有随机采样，没有非线性，没有外部物理世界，甚至没有强化学习。</p>
+<p>对于整个网络来说，世界静止得像一块石头。</p>
+<p>但现在，请你把镜头拉近，只把第一个参数 $a$ 框出来当作智能体 $A$，把后面的 $b$ 和 $c$ 当作它的"环境" $E$。你会看到什么？</p>
+<p>$a$ 面对的根本不是一个固定的世界。每更新一步，$b$ 和 $c$ 也在跟着变；$a$ 这一步的微小改动，会顺着前向传播改变 $b,c$ 看到的输入，再经过反向传播绕回来，改变 $a$ 自己下一步收到的梯度。<strong>仅仅因为你把系统边界画在了 $a$ 旁边，一个本来完全静态的系统，内部就自动长出了"自身行为 $\rightarrow$ 他者学习 $\rightarrow$ 环境变化 $\rightarrow$ 自身学习"的闭环。</strong></p>
+<p>推而广之，现代大模型预训练里的每一层，其实都活在一个极其动荡的世界里：每天早上醒来，前一层传来的"语言风格"变了，后一层对它输出的"评分标准"也变了。我们很难不怀疑，训练过程中究竟有多少算力，其实是花在"追赶队友的变化"上。</p>
+<p>而在这套不断变化的耦合里，整体目标又是怎么传到局部的？只要系统有前向演化的规则 $x_{t+1} = M_t x_t$，数学上就自然伴随一条反向传播价值的规则 $g_t = M_t^\top g_{t+1}$——无论是神经网络的反向传播、最优控制里的协态方程，还是演化生物学里的繁殖价值，本质上都是同一件事：<strong>物质和信息向前走，价值和敏感性沿着对偶结构向后传。</strong></p>
+<p>当许多个不同的长期目标，一次次经过同一条环境通路、反复撞上同一个瓶颈——比如排查故障、追责、回滚都需要"变更历史"——维护这条历史记录这件事，就会慢慢从"服务某一个目标的手段"，长成拥有独立工具、独立预算和独立纠错机制的局部优化器。</p>
+<h2 id="s6">六　被遗忘的那一半：评价者也是有限的</h2>
+<p>聊到最后，我们必须把镜子转过来，照一照站在系统外面的<strong>我们自己</strong>。</p>
+<p>无论是挑出好补丁的开发者、设计 Benchmark 的研究者，还是对着对话框提需求的用户，评价者自己也是一个受限于时间、预算和观察窗口的智能体：</p>
+<blockquote>$A' = B$<br>$E' = (E, A)$<br>$G' = \text{评价 } A \text{ 在 } E \text{ 中达成 } G \text{ 的能力}$</blockquote>
+<p>一旦把评价者也放进同一个框架里，许多平时令人困惑的现象就突然有了锐利的解释：</p>
+<ul><li><strong>你看不见的差异，不代表不存在。</strong> 假如两个模型在单轮问答上的输出分布完全一致，区别只在于跨多轮的联合记忆，而你的评测协议只允许你逐条调用、不能把历史打包重编码，那么无论你多么聪明地根据上一轮结果调整下一题，你在数学上都永远无法把它们区分开——正确率只能停在 $1/2$。</li><li><strong>能力存在，不等于你能发现它。</strong> "对每道已知答案的题，事后总能找到一句神级 Prompt 把它引出来"，和"一个事前不知道答案的人，能在有限预算内稳定找到这句 Prompt"，中间隔着一道量词顺序的鸿沟。甚至模型自己有某项能力，也不代表它知道什么时候该调用它。</li><li><strong>人往往不是"说清了再选"，而是"选了才知道"。</strong> 即使你和模型对每个词的理解毫无偏差，你也常常说不清自己到底想要什么；可只要模型把两个在关键分歧点上拉开差距的方案摆到你面前，你一秒就能指着其中一个说"不对，我要的是另一种"。</li></ul>
+<p>我们平时关于智能的讨论、甚至人机之间来来回回的对话，往往就靠这种<strong>对偶</strong>推进：一方从无数具体现象里抽出一套简明的结构，另一方顺着这套结构往下推演，结果推出来的恰恰是最初触发思考的那些现象。</p>
+<p>这让我们回到最开始那个软件工程的例子。</p>
+<p>今天，我们用 AI 自动修掉了大量日常的小 bug，交付速度变快了。但如果那些看似琐碎的修复，原本正是初级程序员获得反馈、逐步长成高级审查者的阶梯，那么我们在节省今天工时的同时，会不会也在悄悄抽干明天"评价者"的成长土壤？反过来，如果系统能把高质量的探索轨迹和失败记录保存下来，让后来者更快看清分歧在哪里，它又可能成倍缩短培养下一代人的时间。</p>
+<p>仅仅盯着当下的跑分和交付速度，是看不出这两种未来有什么区别的。</p>
+<h2 id="s7">七　重新提问</h2>
+<p>所以，"我们真的知道如何认识智能吗？"</p>
+<p>也许我们该少问一点"这个模型现在考了多少分"，多问几个更刺痛的问题：
+- 它之所以看起来聪明，有多少功劳其实藏在周围的工具、接口和人类留下的历史记录里？
+- 它没表现出来的能力，究竟是没有，还是被我们的观察方式和翻译成本挡在了门外？
+- 我们今天用来挑选、训练和替代它的方式，正在把下一代人——和下一代模型——推向一个更容易学习的世界，还是一个更难长出判断力的世界？</p>
+<p>把智能体、环境和目标当成一个整体去看，不是为了写一本面面俱到的教科书，而是为了提醒自己：<strong>每一次测量、每一次交互、每一次把任务交出去，我们都不只是在旁观智能，而是在亲手改写它下一次出现的条件。</strong></p>
+<p>如果你把视线从这篇文章抬起来，看一眼 2025 到 2026 年正在发生的事，这些困惑其实就摆在眼前——这里先不作解释，留到<a href="重审智能理论与当代AI业界.html">第三篇</a>再逐一拆解：</p>
+<ul><li><strong>可验证奖励强化学习（RLVR）成为后训练主角</strong>：2025 年以来，<a href="https://news.qq.com/rain/a/20251221A03TEZ00">RLVR</a> 靠数学、代码等可自动评分的反馈成为能力跃升的引擎；到了 2026 年，连 <a href="https://stis.or.kr/file.php?id=491">MLPerf</a> 新设的后训练基准也把 RLVR 列为标准任务。</li><li><strong>从堆参数转向长程任务环境与 Harness 工程</strong>：<a href="https://raw.githubusercontent.com/adongwanai/AgentGuide/main/docs/06-research-frontiers/README.md">2026 年前沿 Lab 的公开战略</a>里，重心正从单轮问答转向数小时到数天的长程任务、并行子智能体协作，甚至有团队报告在不改参数量的情况下，仅靠扩大长程任务环境与强化学习就把内部 Code Bench 提升了约 50%。</li><li><strong>代码产量暴涨，但组织规模也在膨胀</strong>：在“氛围编程”（Vibe Coding）席卷开发界的同时，有<a href="https://eu.36kr.com/en/p/4103528162133511">报道援引资料称</a> Anthropic 超过 90% 的代码贡献由 Claude 完成，工程师人均日代码贡献达到 2024 年均值的 45 倍以上，而公司总人数却在不到两年里增长了 5 倍以上。</li><li><strong>“消失的学徒”</strong>：<a href="https://cacm.acm.org/news/vanishing-apprentice/">SignalFire 2025 人才报告</a>显示，大型科技公司的应届生招聘规模已降至 2019 年的约一半；2026 年 4 月，微软的 Russinovich 与 Hanselman 在 <a href="https://dl.acm.org/doi/full/10.1145/3779312?utm_campaign=fod-141-what-happens-to-software-engineering-when-anyone-can-build&amp;utm_medium=newsletter&amp;utm_source=www.turingpost.com">Communications of the ACM</a> 撰文警告，AI 工具正在把“雇佣资深工程师、自动化初级岗位”变成新的激励结构，进而动摇软件工程的人才梯队。</li></ul>
+<footer>
+<h3>材料与出处</h3>
+<p>本文为《智能理论研究笔记》的序，改写自原对话中的核心讨论与思想实验：</p>
+<ul><li><a href="1.md#L3-L46">指数草案 <small>1.md · 3–46</small></a> · <a href="1.md#L409-L465">子问题与尺度律 <small>1.md · 409–465</small></a> · <a href="1.md#L930-L1420">生命游戏、记忆与软上限 <small>1.md · 930–1420</small></a></li><li><a href="1.md#L1875-L1900">广义翻译 <small>1.md · 1875–1900</small></a> · <a href="1.md#L2189-L2250">基础、行为与形成 <small>1.md · 2189–2250</small></a> · <a href="1.md#L2601-L2800">从结构推出约束与反馈价值 <small>1.md · 2601–2800</small></a></li><li><a href="1.md#L2919-L2950">对偶与意图表达 <small>1.md · 2919–2950</small></a> · <a href="1.md#L3677-L3750">打开系统边界 <small>1.md · 3677–3750</small></a> · <a href="1.md#L4051-L4140">子层的学习环境 <small>1.md · 4051–4140</small></a></li><li><a href="1.md#L5024-L5060">目标与优化器 <small>1.md · 5024–5060</small></a> · <a href="1.md#L5456-L5792">局部目标的诱导与对偶动力学 <small>1.md · 5456–5792</small></a></li><li><a href="2.md#L5100-L5183">广义翻译与层间动荡 <small>2.md · 5100–5183</small></a> · <a href="2.md#L6057-L6282">工作交接、评测与反馈 <small>2.md · 6057–6282</small></a> · <a href="2.md#L6411-L6442">冻结模型 <small>2.md · 6411–6442</small></a></li><li><a href="2.md#L6619-L6680">经验如何传给后来者 <small>2.md · 6619–6680</small></a> · <a href="2.md#L6915-L7187">有限优化器与能力发现 <small>2.md · 6915–7187</small></a> · <a href="2.md#L7543-L7774">评价者与对偶 <small>2.md · 7543–7774</small></a></li></ul>
+<p><a href="智能理论的猜想与研究方法.html">智能理论的猜想与研究方法</a> 记录形式化尝试与方法论转向；<a href="重审智能理论与当代AI业界.html">重审智能理论与当代 AI 业界</a> 拆解历史理论与上述现实案例；<a href="智能在哪里.html">智能在哪里？</a> 展开基本概念与可计算例子；<a href="评测固定了什么.html">评测固定了什么？</a> 详析开篇案例、观察协议与实验设计。</p>
+<p><a href="从环境结构推导现有的智能理论与现象.html">第四篇　从环境结构推导现有的智能理论与现象</a>（修订草稿）</p>
+<p>前三篇主文的 AI 参与情况与我的评价见 <a href="AI使用说明.html">AI 使用说明</a>。</p>
+</footer></article></html>

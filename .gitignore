@@ -1,0 +1,12 @@
+# 生成出的博客站点
+site/
+
+# 依赖与本地预览缓存
+node_modules/
+.tmp-*/
+*.tmp.*
+*.tmp
+
+# 系统文件
+.DS_Store
+Thumbs.db

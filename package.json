@@ -1,0 +1,16 @@
+{
+  "name": "toi-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "智能理论研究笔记的静态博客与 DeepSeek Harness / Codex 对话导出工具",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "sync": "node blog.cjs sync",
+    "build": "node blog.cjs build",
+    "update": "node blog.cjs update",
+    "serve": "node blog.cjs serve",
+    "check": "node blog.cjs check"
+  }
+}

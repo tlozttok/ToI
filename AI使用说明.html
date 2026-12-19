@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI使用说明 · 智能理论</title>
+<style>
+*{box-sizing:border-box}body{background:#fffdf8;color:#242d2c;margin:0;border-top:5px solid #135a53}
+article{max-width:42em;margin:4em auto 7em;padding:0 1.35em;font:clamp(17px,1.4vw,20px)/1.95 "Noto Serif SC","Songti SC","SimSun",serif}
+header,h2,h3,figure,table,footer{font-family:system-ui,"Microsoft YaHei",sans-serif}
+header{font-size:.76em;color:#9a461c;letter-spacing:.2em}
+h1{font-size:clamp(2.15em,5vw,3.2em);line-height:1.2;letter-spacing:.025em;margin:.45em 0 .3em}
+.subtitle{font-size:1.12em;color:#47645f;margin-bottom:2.6em}
+p{margin:1.05em 0}strong,h2,h3,blockquote,b{color:#135a53}
+h2{font-size:1.48em;margin:3em 0 1em;line-height:1.5;border-top:1px solid #c7cfca;padding-top:1em}
+h3{font-size:1.12em;margin:2em 0 .65em}blockquote{border-left:3px solid #af6038;margin:1.3em 0;padding:.3em 1.1em;background:#f7f4eb}
+table{border-collapse:collapse;font-size:.87em;width:100%;margin:1.9em 0;font-variant-numeric:tabular-nums}
+th,td{padding:.5em;text-align:center;border-bottom:1px solid #d6dcd8;line-height:1.6}th{background:#e4eeea;color:#194943}th:first-child,td:first-child{text-align:left}
+figure{margin:2em 0;background:#f5f3ea;padding:1.1em;text-align:center;font-size:.84em;line-height:1.6}
+figcaption{font-weight:bold;font-size:1.2em;margin-bottom:.5em}
+label,input{cursor:pointer;accent-color:#135a53}input{width:1.15em;height:1.15em;vertical-align:middle}
+.plot{display:flex;justify-content:space-evenly;margin-top:1.3em}.plot div{width:48%;max-width:245px}
+svg{display:block;width:100%;font:16px monospace;fill:#404844}
+.plot+.plot,#switch:checked~.plot{display:none}#switch:checked~.plot+.plot{display:flex}
+small{color:#576960}footer{font-size:.8em;line-height:1.85;color:#475350;margin-top:5em;border-top:1px solid #c7cfca}
+ul{padding-left:1.15em}li{margin:.65em 0}a{color:#135a53;text-underline-offset:4px;text-decoration-color:#b6bfb6}
+h1,h2,h3{break-after:avoid}table,figure,blockquote{break-inside:avoid}p{orphans:2;widows:2}
+@media(max-width:520px){article{margin-top:2em;padding:0 1.1em}figure{padding:.8em .4em}}
+@media print{@page{margin:18mm}body{border:0;background:white}article{margin:0 auto;font-size:11.5pt;padding:0}figure{display:none}a{text-decoration:none}}
+</style>
+<article><header>智能理论　／　说明</header>
+<h1>AI 使用说明</h1>
+<div class="subtitle">关于《智能理论研究笔记》三篇主文的生成工具、思想归属与我的评价</div>
+<p>这份说明只涉及三篇主文。它们的起点是我在原对话中提出和追问的内容，成文由 AI 完成；三篇我都读过。</p>
+<h2 id="s1">一　三篇主文分别用哪个 AI 写成</h2>
+<table><thead><tr><th>篇目</th><th>生成工具</th></tr></thead><tbody><tr><td><a href="我们真的知道如何认识智能吗.html">我们真的知道如何认识智能吗？</a>（序）</td><td>GPT、DeepSeek、Gemini 氢，共同写成</td></tr><tr><td><a href="智能理论的猜想与研究方法.html">智能理论的猜想与研究方法</a>（形式化与方法）</td><td>Gemini 氢</td></tr><tr><td><a href="重审智能理论与当代AI业界.html">重审智能理论与当代 AI 业界</a>（理论与业界重审）</td><td>Gemini 碳</td></tr></tbody></table>
+<p>“Gemini 氢”和“Gemini 碳”是按我平时的叫法记下的，本说明不把它们换算成具体版本号，也不逐段区分这些工具在成文里的分工。</p>
+<h2 id="s2">二　哪些是我的，哪些是 AI 的</h2>
+<ul><li>我的原思想，以 <a href="1.md">对话一</a> 和 <a href="2.md">对话二</a> 中我（提问者）的发言为准。</li><li>除此之外，凡是找不到我的原话对应内容的部分——模型补出的推导、例子、比喻、文献与措辞——都是 AI 的话，不是我的原话，也不应算作我的结论。1.md、2.md 里模型自己的答复同样属于 AI 的话。</li><li>三篇我都看过。读过这些文字，不等于把它们认作我的原话；模型提出的猜想或引用，仍归模型。</li></ul>
+<h2 id="s3">三　我的评价</h2>
+<p>我对三篇成文的评价是：</p>
+<blockquote>这些 AI 没有一个写出了我的审美。但是我也没法让他们改得更好了。</blockquote>
+<p>所以，请把这三篇读作“原始想法由我提出、文字由 AI 写成、经我读过”的文本，而不是我表达上的定稿。</p>
+<footer>
+<h3>范围与核验</h3>
+<p>本说明只覆盖上面三篇主文；<a href="智能在哪里.html">智能在哪里？</a>、<a href="评测固定了什么.html">评测固定了什么？</a> 与 notes 卡片不在此说明范围内。三篇文末的出处列表给出原对话行号，可据此回查我的发言与模型答复。原对话里的外部资料和计算尚未独立核验；标为“待复核”的内容仍需另做核验。</p>
+</footer></article></html>
